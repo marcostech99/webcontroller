@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>midi map</title>
-    
+    <title>midi</title>
     <style>
         * {
             margin: 0;
@@ -14,399 +13,211 @@
             -webkit-user-select: none;
             user-select: none;
         }
-        
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+        }
         body {
-            background: #e0ddd6;
-            font-family: 'Courier New', monospace;
-            font-size: 10px;
-            color: #444;
+            background: #f4f2ee;
+            font-family: monospace;
             display: flex;
             justify-content: center;
-            min-height: 100vh;
+            align-items: center;
         }
-        
         .app {
             width: 100%;
-            max-width: 400px;
+            height: 100%;
             background: #f4f2ee;
-            min-height: 100vh;
             display: flex;
             flex-direction: column;
+            padding: 8px;
         }
-        
-        /* TOPO */
         .top {
-            padding: 12px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #d8d4cc;
-            background: #fafaf8;
+            padding: 6px 4px;
+            border-bottom: 1px solid #e0dcd4;
+            flex-shrink: 0;
         }
-        
         .logo {
-            font-size: 10px;
-            letter-spacing: 3px;
-            color: #aaa;
+            font-size: 9px;
+            letter-spacing: 2px;
+            color: #ccc;
         }
-        
-        .conn-area {
+        .conn {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
-        
         .dot {
-            width: 5px;
-            height: 5px;
+            width: 4px;
+            height: 4px;
             border-radius: 50%;
             background: #ccc;
         }
         .dot.on { background: #7ab87a; }
-        
-        .conn-label {
-            font-size: 8px;
-            color: #aaa;
+        .conn-text {
+            font-size: 7px;
+            color: #bbb;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
-        
-        .btn-conn {
-            background: #eee;
-            border: 1px solid #ccc;
+        .conn-btn {
+            background: none;
+            border: 1px solid #d5d0c8;
             padding: 5px 12px;
-            font-family: inherit;
-            font-size: 8px;
-            color: #777;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .btn-conn:active { background: #ddd; }
-        
-        /* CONTEÚDO */
-        .content {
-            flex: 1;
-            padding: 16px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            overflow-y: auto;
-        }
-        
-        /* SEÇÃO */
-        .section-label {
-            font-size: 8px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: #bbb;
-            margin-bottom: 10px;
-            padding-bottom: 4px;
-            border-bottom: 1px solid #e4e0d8;
-        }
-        
-        /* KNOBS */
-        .knob-row {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-        }
-        
-        .knob-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-            padding: 4px;
-            border: 1px solid transparent;
-            transition: 0.1s;
-        }
-        .knob-item:active { background: #eee; }
-        .knob-item.selected { 
-            border-color: #bbb; 
-            background: #fafafa;
-        }
-        
-        .knob-item canvas {
-            display: block;
-            width: 44px;
-            height: 44px;
-        }
-        
-        .knob-val {
-            font-size: 9px;
+            font-family: monospace;
+            font-size: 7px;
             color: #999;
-            font-weight: bold;
-        }
-        
-        .knob-name {
-            font-size: 7px;
-            color: #bbb;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        /* BOTÕES */
-        .btn-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-        }
-        
-        .map-btn {
-            background: #fff;
-            border: 1px solid #d5d0c8;
-            padding: 16px 6px;
-            font-family: inherit;
-            font-size: 8px;
-            color: #666;
             cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            transition: 0.1s;
-        }
-        .map-btn:active {
-            background: #ddd;
-            border-color: #bbb;
-            transform: scale(0.96);
-        }
-        .map-btn.selected {
-            border-color: #999;
-            background: #f5f5f5;
-        }
-        
-        /* MAPEAMENTO */
-        .map-area {
-            background: #fff;
-            border: 1px solid #e0dcd4;
-            padding: 12px;
-        }
-        
-        .selected-info {
-            font-size: 9px;
-            color: #999;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 6px;
-        }
-        
-        .row-label {
-            font-size: 8px;
-            color: #bbb;
-            text-transform: uppercase;
-            min-width: 20px;
-        }
-        
-        .row-input {
-            flex: 1;
-            background: #fafaf8;
-            border: 1px solid #ddd;
-            padding: 7px 8px;
-            font-family: inherit;
-            font-size: 9px;
-            color: #555;
-            outline: none;
-        }
-        .row-input:focus { border-color: #bbb; }
-        
-        .row-actions {
-            display: flex;
-            gap: 6px;
-            margin-top: 8px;
-        }
-        
-        .act-btn {
-            flex: 1;
-            padding: 8px;
-            font-family: inherit;
-            font-size: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            border: 1px solid #d5d0c8;
-            background: #fafaf8;
-            color: #666;
-            cursor: pointer;
-        }
-        .act-btn.primary {
-            background: #e8e5e0;
-            color: #555;
-        }
-        .act-btn:active { background: #ddd; }
-        
-        /* LOG */
-        .log-box {
-            background: #fafaf8;
-            border: 1px solid #e8e4dc;
-            height: 100px;
-            overflow-y: auto;
-            padding: 8px;
-        }
-        
-        .log-line {
-            font-size: 7px;
-            color: #ccc;
-            padding: 2px 0;
-            border-bottom: 1px solid #f0ede8;
-            font-family: 'Courier New', monospace;
-        }
-        
-        /* RODAPÉ */
-        .foot {
-            padding: 8px 16px;
-            border-top: 1px solid #d8d4cc;
-            font-size: 7px;
-            color: #ccc;
-            text-align: center;
             text-transform: uppercase;
             letter-spacing: 1px;
-            background: #fafaf8;
+            border-radius: 10px;
+        }
+        .conn-btn:active { background: #e8e5e0; }
+        
+        .grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 6px;
+            padding: 8px 0;
+            align-content: center;
+        }
+        
+        .cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        
+        .round-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #fff;
+            border: 1.5px solid #d5d0c8;
+            cursor: pointer;
+            transition: all 0.08s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .round-btn:active {
+            background: #c5c0b8;
+            border-color: #aaa;
+            transform: scale(0.9);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        .knob-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .knob-wrap canvas {
+            display: block;
+            width: 40px;
+            height: 40px;
+        }
+        
+        .foot {
+            text-align: center;
+            font-size: 6px;
+            color: #d5d0c8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+            padding: 6px 0;
+            border-top: 1px solid #e0dcd4;
         }
     </style>
 </head>
 <body>
     <div class="app">
-        <!-- Topo -->
         <div class="top">
-            <span class="logo">midi mapper</span>
-            <div class="conn-area">
-                <span class="conn-label" id="connLabel">offline</span>
+            <span class="logo">midi controller</span>
+            <div class="conn">
+                <span class="conn-text" id="connLabel">offline</span>
                 <div class="dot" id="connDot"></div>
-                <button class="btn-conn" onclick="toggleConnection()">connect</button>
+                <button class="conn-btn" onclick="toggleConnection()">connect</button>
             </div>
         </div>
         
-        <!-- Conteúdo -->
-        <div class="content">
-            
-            <!-- Knobs -->
-            <div>
-                <div class="section-label">knobs</div>
-                <div class="knob-row" id="knobContainer"></div>
-            </div>
-            
-            <!-- Botões -->
-            <div>
-                <div class="section-label">buttons</div>
-                <div class="btn-grid" id="btnContainer"></div>
-            </div>
-            
-            <!-- Mapeamento -->
-            <div class="map-area">
-                <div class="selected-info" id="selectedInfo">select a control</div>
-                <div class="row">
-                    <span class="row-label">cc</span>
-                    <input class="row-input" id="ccInput" type="number" min="0" max="127" placeholder="0-127">
-                </div>
-                <div class="row">
-                    <span class="row-label">ch</span>
-                    <input class="row-input" id="chInput" type="number" min="1" max="16" value="1">
-                </div>
-                <div class="row-actions">
-                    <button class="act-btn primary" onclick="assign()">assign</button>
-                    <button class="act-btn" onclick="clearMap()">clear</button>
-                    <button class="act-btn" onclick="saveConfig()">save</button>
-                </div>
-            </div>
-            
-            <!-- Log -->
-            <div class="log-box" id="logBox"></div>
-            
-        </div>
+        <div class="grid" id="grid"></div>
         
-        <!-- Rodapé -->
-        <div class="foot" id="mapCount">0 mapped</div>
+        <div class="foot">usb midi · ableton</div>
     </div>
 
     <script>
-        // ==================== CONTROLS ====================
-        const KNOBS = [
-            {id:'k1', name:'vol', cc:7},
-            {id:'k2', name:'pan', cc:10},
-            {id:'k3', name:'aux', cc:91},
-            {id:'k4', name:'fx', cc:92},
-            {id:'k5', name:'flt', cc:74},
-            {id:'k6', name:'res', cc:71},
-            {id:'k7', name:'atk', cc:73},
-            {id:'k8', name:'rel', cc:72}
-        ];
-        
-        const BUTTONS = [
-            {id:'b1', name:'1'},{id:'b2', name:'2'},{id:'b3', name:'3'},{id:'b4', name:'4'},
-            {id:'b5', name:'5'},{id:'b6', name:'6'},{id:'b7', name:'7'},{id:'b8', name:'8'},
-            {id:'b9', name:'9'},{id:'b10', name:'10'},{id:'b11', name:'11'},{id:'b12', name:'12'}
+        // 16 células: 4 colunas × 4 linhas = 8 pares botão+knob + 8 pares botão+knob
+        // Cada célula tem botão em cima, knob embaixo
+        const CELLS = [
+            {bid:'b1', kid:'k1', cc:7},
+            {bid:'b2', kid:'k2', cc:10},
+            {bid:'b3', kid:'k3', cc:91},
+            {bid:'b4', kid:'k4', cc:92},
+            {bid:'b5', kid:'k5', cc:74},
+            {bid:'b6', kid:'k6', cc:71},
+            {bid:'b7', kid:'k7', cc:73},
+            {bid:'b8', kid:'k8', cc:72},
+            {bid:'b9', kid:'k9', cc:16},
+            {bid:'b10', kid:'k10', cc:17},
+            {bid:'b11', kid:'k11', cc:18},
+            {bid:'b12', kid:'k12', cc:19},
+            {bid:'b13', kid:'k13', cc:20},
+            {bid:'b14', kid:'k14', cc:21},
+            {bid:'b15', kid:'k15', cc:22},
+            {bid:'b16', kid:'k16', cc:23}
         ];
         
         let knobs = {};
         let buttons = {};
-        let selected = null;
         let midiOut = null;
         let connected = false;
         
-        // ==================== INIT ====================
         function init() {
-            KNOBS.forEach(k => knobs[k.id] = { val:64, cc:k.cc, name:k.name });
-            BUTTONS.forEach(b => buttons[b.id] = { cc:null, name:b.name });
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
             
-            buildKnobs();
-            buildButtons();
-            updateCount();
-            log('ready');
-        }
-        
-        // ==================== BUILD ====================
-        function buildKnobs() {
-            const c = document.getElementById('knobContainer');
-            KNOBS.forEach(k => {
-                const d = document.createElement('div');
-                d.className = 'knob-item';
-                d.id = 'ki-' + k.id;
-                d.innerHTML = `<canvas id="kc-${k.id}" width="50" height="50"></canvas>
-                               <span class="knob-val" id="kv-${k.id}">64</span>
-                               <span class="knob-name">${k.name}</span>`;
+            CELLS.forEach(p => {
+                knobs[p.kid] = { val:64, cc:p.cc };
+                buttons[p.bid] = { cc:p.cc };
                 
-                d.addEventListener('pointerdown', e => {
-                    e.preventDefault();
-                    select('knob', k.id);
-                    dragStart(k.id, e.clientY, knobs[k.id].val);
-                });
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.innerHTML = `
+                    <button class="round-btn" id="btn-${p.bid}"></button>
+                    <div class="knob-wrap" id="knob-${p.kid}">
+                        <canvas id="kc-${p.kid}" width="44" height="44"></canvas>
+                    </div>
+                `;
                 
-                d.addEventListener('dblclick', () => setKnob(k.id, 64));
-                
-                c.appendChild(d);
-                drawKnob(k.id, 64);
-            });
-        }
-        
-        function buildButtons() {
-            const c = document.getElementById('btnContainer');
-            BUTTONS.forEach(b => {
-                const btn = document.createElement('button');
-                btn.className = 'map-btn';
-                btn.id = 'bi-' + b.id;
-                btn.textContent = b.name;
-                
+                const btn = cell.querySelector('.round-btn');
                 btn.addEventListener('pointerdown', e => {
                     e.preventDefault();
-                    select('button', b.id);
-                    btnPress(b.id, true);
+                    btnPress(p.bid, true);
                 });
+                btn.addEventListener('pointerup', () => btnPress(p.bid, false));
+                btn.addEventListener('pointerleave', () => btnPress(p.bid, false));
                 
-                btn.addEventListener('pointerup', () => btnPress(b.id, false));
-                btn.addEventListener('pointerleave', () => btnPress(b.id, false));
+                const knob = cell.querySelector('.knob-wrap');
+                knob.addEventListener('pointerdown', e => {
+                    e.preventDefault();
+                    dragStart(p.kid, e.clientY, knobs[p.kid].val);
+                });
+                knob.addEventListener('dblclick', () => setKnob(p.kid, 64));
                 
-                c.appendChild(btn);
+                grid.appendChild(cell);
+                drawKnob(p.kid, 64);
             });
         }
         
-        // ==================== KNOB ====================
         function dragStart(id, y, startVal) {
             const move = e => {
                 const v = Math.max(0, Math.min(127, Math.round(startVal + (y - e.clientY) * 0.7)));
@@ -422,8 +233,6 @@
         
         function setKnob(id, v) {
             knobs[id].val = v;
-            const el = document.getElementById('kv-' + id);
-            if (el) el.textContent = v;
             drawKnob(id, v);
             if (connected && midiOut) sendCC(knobs[id].cc, v);
         }
@@ -432,8 +241,8 @@
             const c = document.getElementById('kc-' + id);
             if (!c) return;
             const ctx = c.getContext('2d');
-            const cx = 25, cy = 25, r = 18;
-            ctx.clearRect(0,0,50,50);
+            const cx = 22, cy = 22, r = 15;
+            ctx.clearRect(0,0,44,44);
             
             ctx.beginPath();
             ctx.arc(cx, cy, r, 0.75*Math.PI, 2.25*Math.PI);
@@ -445,160 +254,72 @@
                 const a = 0.75*Math.PI + (v/127)*1.5*Math.PI;
                 ctx.beginPath();
                 ctx.arc(cx, cy, r, 0.75*Math.PI, a);
-                ctx.strokeStyle = '#aaa';
+                ctx.strokeStyle = '#bbb';
                 ctx.lineWidth = 2;
                 ctx.stroke();
             }
             
             const ang = 0.75*Math.PI + (v/127)*1.5*Math.PI;
-            const dx = cx + 6*Math.cos(ang);
-            const dy = cy + 6*Math.sin(ang);
             ctx.beginPath();
             ctx.moveTo(cx, cy);
-            ctx.lineTo(dx, dy);
-            ctx.strokeStyle = '#999';
+            ctx.lineTo(cx + 5*Math.cos(ang), cy + 5*Math.sin(ang));
+            ctx.strokeStyle = '#aaa';
             ctx.lineWidth = 1.5;
             ctx.stroke();
         }
         
-        // ==================== BUTTON ====================
         function btnPress(id, down) {
-            const el = document.getElementById('bi-' + id);
+            const el = document.getElementById('btn-' + id);
             if (!el) return;
             
             if (down) {
-                el.style.background = '#ddd';
-                el.style.borderColor = '#bbb';
+                el.style.background = '#c5c0b8';
+                el.style.borderColor = '#aaa';
+                el.style.transform = 'scale(0.9)';
+                el.style.boxShadow = 'inset 0 2px 6px rgba(0,0,0,0.1)';
                 if (connected && midiOut && buttons[id].cc != null) {
                     sendCC(buttons[id].cc, 127);
                 }
             } else {
                 el.style.background = '#fff';
                 el.style.borderColor = '#d5d0c8';
+                el.style.transform = 'scale(1)';
+                el.style.boxShadow = '0 2px 6px rgba(0,0,0,0.05)';
                 if (connected && midiOut && buttons[id].cc != null) {
                     sendCC(buttons[id].cc, 0);
                 }
             }
         }
         
-        // ==================== SELECT ====================
-        function select(type, id) {
-            if (selected) {
-                const prev = document.getElementById((selected.t === 'knob' ? 'ki-' : 'bi-') + selected.id);
-                if (prev) prev.classList.remove('selected');
-            }
-            
-            selected = { t: type, id };
-            const el = document.getElementById((type === 'knob' ? 'ki-' : 'bi-') + id);
-            if (el) el.classList.add('selected');
-            
-            const obj = type === 'knob' ? knobs[id] : buttons[id];
-            document.getElementById('selectedInfo').textContent = `${type}: ${obj.name}`;
-            document.getElementById('ccInput').value = obj.cc ?? '';
-        }
-        
-        // ==================== MAP ====================
-        function assign() {
-            if (!selected) { log('select a control first'); return; }
-            const cc = parseInt(document.getElementById('ccInput').value);
-            if (isNaN(cc) || cc < 0 || cc > 127) { log('invalid cc'); return; }
-            
-            const obj = selected.t === 'knob' ? knobs[selected.id] : buttons[selected.id];
-            obj.cc = cc;
-            log(`${obj.name} → cc${cc}`);
-            updateCount();
-        }
-        
-        function clearMap() {
-            if (!selected) return;
-            const obj = selected.t === 'knob' ? knobs[selected.id] : buttons[selected.id];
-            obj.cc = null;
-            document.getElementById('ccInput').value = '';
-            log(`${obj.name} cleared`);
-            updateCount();
-        }
-        
-        function saveConfig() {
-            log('config saved');
-        }
-        
-        function updateCount() {
-            let n = 0;
-            Object.values(knobs).forEach(k => { if (k.cc != null) n++; });
-            Object.values(buttons).forEach(b => { if (b.cc != null) n++; });
-            document.getElementById('mapCount').textContent = `${n} mapped`;
-        }
-        
-        // ==================== MIDI ====================
         async function toggleConnection() {
             if (connected) {
                 midiOut = null;
                 connected = false;
-                updateConnUI(false);
-                log('disconnected');
+                updateUI(false);
                 return;
             }
-            
             try {
-                log('requesting midi access...');
                 const access = await navigator.requestMIDIAccess();
                 const outs = Array.from(access.outputs.values());
-                
-                if (outs.length === 0) {
-                    log('⚠ no midi ports found');
-                    log('check USB mode: must be MIDI');
-                    log('1. connect USB cable');
-                    log('2. tap android notification');
-                    log('3. select MIDI mode');
-                    return;
+                if (outs.length > 0) {
+                    midiOut = outs[0];
+                    connected = true;
+                    updateUI(true);
                 }
-                
-                // Conecta na primeira saída disponível
-                midiOut = outs[0];
-                connected = true;
-                updateConnUI(true);
-                log(`connected: ${midiOut.name}`);
-                
-                // Também lista todas as portas
-                log(`found ${outs.length} midi output(s)`);
-                outs.forEach((o, i) => {
-                    log(`  port ${i+1}: ${o.name}`);
-                });
-                
-            } catch(e) {
-                log('✗ web midi not available');
-                log('use Chrome on Android');
-                console.error('MIDI Error:', e);
-            }
+            } catch(e) {}
         }
         
-        function updateConnUI(on) {
+        function updateUI(on) {
             document.getElementById('connDot').className = 'dot' + (on ? ' on' : '');
             document.getElementById('connLabel').textContent = on ? 'connected' : 'offline';
-            document.querySelector('.btn-conn').textContent = on ? 'disconnect' : 'connect';
+            document.querySelector('.conn-btn').textContent = on ? 'disconnect' : 'connect';
         }
         
         function sendCC(cc, val, ch=0) {
             if (!midiOut) return;
-            try {
-                midiOut.send([0xB0 | (ch & 0x0F), cc & 0x7F, val & 0x7F]);
-            } catch(e) {
-                log('send error');
-            }
+            try { midiOut.send([0xB0 | (ch & 0x0F), cc & 0x7F, val & 0x7F]); } catch(e) {}
         }
         
-        // ==================== LOG ====================
-        function log(msg) {
-            const box = document.getElementById('logBox');
-            const d = document.createElement('div');
-            d.className = 'log-line';
-            d.textContent = msg;
-            box.appendChild(d);
-            box.scrollTop = box.scrollHeight;
-            while (box.children.length > 30) box.removeChild(box.firstChild);
-        }
-        
-        // ==================== START ====================
         window.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
